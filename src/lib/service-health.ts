@@ -1,3 +1,6 @@
+import { access } from "node:fs/promises";
+import { constants as fsConstants } from "node:fs";
+import path from "node:path";
 import { prisma } from "@/db/client";
 
 export type CheckStatus = "ok" | "down" | "skipped";
@@ -42,12 +45,33 @@ export async function pingDatabase(): Promise<HealthCheck> {
   }
 }
 
+/** Pose library mount — without it practice/search degrade badly. */
+export async function pingStorage(): Promise<HealthCheck> {
+  const started = Date.now();
+  const raw =
+    process.env.LOCAL_IMAGE_DIR?.trim() ||
+    process.env.MODEL_VIVANT_DIR?.trim() ||
+    "./sample-images";
+  const dir = path.isAbsolute(raw) ? raw : path.resolve(process.cwd(), raw);
+  try {
+    await access(dir, fsConstants.R_OK);
+    return { status: "ok", latencyMs: Date.now() - started, detail: dir };
+  } catch (err) {
+    return {
+      status: "down",
+      latencyMs: Date.now() - started,
+      detail: err instanceof Error ? `${dir}: ${err.message}` : `${dir}: unreadable`,
+    };
+  }
+}
+
 export async function buildServiceHealth(service: string): Promise<ServiceHealth> {
-  const database = await pingDatabase();
+  const [database, storage] = await Promise.all([pingDatabase(), pingStorage()]);
   const checks: Record<string, HealthCheck> = {
     frontend: { status: "ok" },
     backend: { status: "ok" },
     database,
+    storage,
   };
   return {
     status: rollupHealth(checks),

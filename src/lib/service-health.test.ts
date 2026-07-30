@@ -8,6 +8,7 @@ describe("rollupHealth", () => {
         frontend: { status: "ok" },
         backend: { status: "ok" },
         database: { status: "ok", latencyMs: 2 },
+        storage: { status: "ok" },
       })
     ).toBe("ok");
   });
@@ -18,6 +19,17 @@ describe("rollupHealth", () => {
         frontend: { status: "ok" },
         backend: { status: "ok" },
         database: { status: "down", detail: "connection refused" },
+      })
+    ).toBe("degraded");
+  });
+
+  it("should be degraded when storage is down", () => {
+    expect(
+      rollupHealth({
+        frontend: { status: "ok" },
+        backend: { status: "ok" },
+        database: { status: "ok" },
+        storage: { status: "down", detail: "mount missing" },
       })
     ).toBe("degraded");
   });
