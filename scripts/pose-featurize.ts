@@ -1,5 +1,5 @@
 import { config as loadDotenv } from "dotenv";
-loadDotenv({ path: ".env.local", override: true });
+loadDotenv({ path: ".env.local", override: false });
 
 /**
  * Derive joint angles, limb states, embeddings, and pose:* tags from stored landmarks.
@@ -23,6 +23,7 @@ import { logger } from "../src/lib/logger";
 interface CliOptions {
   limit?: number;
   force: boolean;
+  prefix?: string;
 }
 
 function parseArgs(argv: string[]): CliOptions {
@@ -31,6 +32,7 @@ function parseArgs(argv: string[]): CliOptions {
     const arg = argv[i];
     if (arg === "--limit") opts.limit = Number.parseInt(argv[++i] ?? "", 10);
     else if (arg === "--force") opts.force = true;
+    else if (arg === "--prefix") opts.prefix = argv[++i];
   }
   return opts;
 }
@@ -83,6 +85,16 @@ async function main() {
   const rows = await prisma.posePrediction.findMany({
     where: {
       NOT: { rawLandmarks2d: { equals: Prisma.JsonNull } },
+      ...(opts.prefix
+        ? {
+            reference: {
+              OR: [
+                { folderPath: opts.prefix.trim() },
+                { folderPath: { startsWith: `${opts.prefix.trim()}/` } },
+              ],
+            },
+          }
+        : {}),
       ...(opts.force
         ? {}
         : {

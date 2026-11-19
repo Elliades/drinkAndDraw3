@@ -24,6 +24,9 @@
     "ingest": "tsx scripts/ingest-references.ts",
     "pose:detect": "tsx scripts/pose-detect.ts",
     "pose:featurize": "tsx scripts/pose-featurize.ts",
+    "pose:index-all": "tsx scripts/run-pose-index-all.ts",
+    "pose:export": "tsx scripts/export-pose-by-storage-key.ts",
+    "pose:import": "tsx scripts/import-pose-by-storage-key.ts",
     "tags:from-folders": "tsx scripts/apply-folder-path-tags.ts",
     "tags:retrieve": "tsx scripts/retrieve-tag-source.ts",
     "tags:deduce": "tsx scripts/deduce-tags-from-source.ts",
@@ -32,6 +35,7 @@
     "tags:normalize": "tsx scripts/normalize-reference-tags.ts",
     "mcp:tags": "tsx mcp/drinkanddraw-tags/src/index.ts",
     "env:verify-prod": "tsx scripts/verify-production-env.ts",
+    "ops": "powershell -NoProfile -ExecutionPolicy Bypass -File ./prod/apps/menu.ps1",
     "sync:modelvivant": "tsx scripts/sync-modelvivant.ts",
     "thumbs:backfill": "tsx scripts/backfill-thumbnails.ts",
     "postinstall": "prisma generate"

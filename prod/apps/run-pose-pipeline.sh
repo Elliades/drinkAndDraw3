@@ -85,11 +85,16 @@ if ! ldconfig -p 2>/dev/null | grep -q libnspr4; then
   npx playwright install-deps chromium
 fi
 
-echo "--- pose:detect ---"
-npm run pose:detect -- --base-url "$BASE_URL" "$@"
+if [[ "${POSE_FEATURIZE_ONLY:-}" == "1" ]]; then
+  echo "--- pose:featurize only ---"
+  npm run pose:featurize -- "$@"
+else
+  echo "--- pose:detect ---"
+  npm run pose:detect -- --base-url "$BASE_URL" "$@"
 
-echo "--- pose:featurize ---"
-npm run pose:featurize -- "$@"
+  echo "--- pose:featurize ---"
+  npm run pose:featurize -- "$@"
+fi
 
 curl -sf -X POST "$BASE_URL/api/pose/invalidate-cache" || true
 

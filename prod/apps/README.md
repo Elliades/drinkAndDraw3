@@ -118,6 +118,18 @@ npm run thumbs:backfill
 Thumbnails are also created lazily on first `/api/thumbs/...` request. Safe to delete the
 cache volume contents; they will regenerate.
 
+## Pose sync from local index (after export on dev PC)
+
+After indexing locally (same `storageKey`s as prod):
+
+```bash
+npm run pose:export -- --out scripts/.cache/pose-sync.jsonl.gz
+# copy to apps, e.g. /data/coolify/tmp/pose-sync.jsonl.gz
+bash prod/apps/import-pose-sync.sh /data/coolify/tmp/pose-sync.jsonl.gz
+```
+
+Or index **directly against prod** from Windows: `.\prod\apps\run-pose-pipeline-local.ps1 -UseLocalDev`.
+
 ## Pose indexing (after deploy)
 
 Migrations run automatically on app start (`prisma migrate deploy`). To detect poses and

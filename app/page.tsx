@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronRight } from "lucide-react";
-import { getHomeSections } from "@/services/references";
+import { getHomeSections, listReferences } from "@/services/references";
+import { DraggableCarousel } from "./DraggableCarousel";
+import { LibraryInfiniteGrid } from "./(app)/library/LibraryInfiniteGrid";
 import { SearchInput } from "@/ui/search-input";
 import { ThemeToggle } from "@/ui/theme-toggle";
 
@@ -88,11 +90,11 @@ export default async function HomePage() {
 
 // Duration and direction cycle for each section row
 const ROW_STYLES = [
-  { heightClass: "h-48", animation: "marquee 42s linear infinite" },
-  { heightClass: "h-56", animation: "marquee-reverse 55s linear infinite" },
-  { heightClass: "h-44", animation: "marquee 34s linear infinite" },
-  { heightClass: "h-52", animation: "marquee-reverse 48s linear infinite" },
-  { heightClass: "h-40", animation: "marquee 38s linear infinite" },
+  { heightClass: "h-48", speed: 40 },
+  { heightClass: "h-56", speed: -32 },
+  { heightClass: "h-44", speed: 48 },
+  { heightClass: "h-52", speed: -36 },
+  { heightClass: "h-40", speed: 42 },
 ] as const;
 
 function FeedSkeleton() {
@@ -169,7 +171,6 @@ async function FeedGrid() {
     <div className="space-y-10">
       {sections.map((section, sectionIdx) => {
         const row = ROW_STYLES[sectionIdx % ROW_STYLES.length]!;
-        const doubled = [...section.items, ...section.items];
         return (
           <div key={section.id} className="space-y-3">
             {/* Section header */}
@@ -190,46 +191,41 @@ async function FeedGrid() {
               )}
             </div>
 
-            {/* Marquee strip */}
-            <div
-              className={`${row.heightClass} overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]`}
-            >
-              <div
-                className="flex h-full gap-3 hover:[animation-play-state:paused]"
-                style={{ animation: row.animation }}
-              >
-                {doubled.map((item, i) => (
-                  <Link
-                    key={`${item.id}-${i}`}
-                    href={`/library/${item.id}`}
-                    className="group relative h-full shrink-0 overflow-hidden rounded-xl border border-border bg-muted shadow-sm transition-shadow hover:shadow-lg"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.thumbnailUrl}
-                      alt={item.title ?? item.filename}
-                      className="h-full w-auto object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-                      width={item.width ?? undefined}
-                      height={item.height ?? undefined}
-                      style={
-                        item.width && item.height
-                          ? { aspectRatio: `${item.width}/${item.height}` }
-                          : undefined
-                      }
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 via-transparent to-transparent p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                      <p className="line-clamp-2 text-xs font-medium leading-tight text-white">
-                        {item.title ?? item.filename}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
+            <DraggableCarousel items={section.items} heightClass={row.heightClass} speed={row.speed} />
           </div>
         );
       })}
+
+      <div className="space-y-3 pt-2">
+        <div className="flex items-start justify-between gap-4 px-1">
+          <h2 className="text-base font-semibold tracking-tight">Keep exploring</h2>
+          <Link
+            href="/library"
+            className="flex shrink-0 items-center gap-0.5 pt-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Library <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <ExploreGrid />
+      </div>
     </div>
+  );
+}
+
+async function ExploreGrid() {
+  const seed = `${Math.floor(Math.random() * 1_000_000_000)}`;
+  let result: Awaited<ReturnType<typeof listReferences>>;
+  try {
+    result = await listReferences({ tags: [], page: 1, pageSize: 48, sort: "random", randomSeed: seed });
+  } catch {
+    return null;
+  }
+  return (
+    <LibraryInfiniteGrid
+      initialItems={result.items}
+      initialPage={result.page}
+      totalPages={result.totalPages}
+      filters={{ tags: [], sort: "random", seed }}
+    />
   );
 }

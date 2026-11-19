@@ -16,10 +16,13 @@ loadDotenv({ path: ".env.local", override: true });
  *   npm run ingest                # ingest from STORAGE_DRIVER
  *   npm run ingest -- --dry-run   # log only, no DB writes
  *   npm run ingest -- --prefix Hands  # only files under that key prefix
+ *   npm run ingest -- --with-tags     # after --prefix ingest, sync USER tags from tag.txt under that album
  *   npm run ingest -- --prune         # delete DB rows whose storageKey is missing on disk (full list only)
  *
- * After ingesting (or when folder names change), derive folder-based tags for search:
- *   npm run tags:from-folders
+ * Tags / poses are not inferred during ingest. After ingesting (or when folder names change):
+ *   npm run tags:from-folders         # derive USER tags from folder path segments
+ *   scoped-tags / tags:pipeline       # tag.txt on disk → DB (see scripts/scoped-tags-from-tagfiles.ts)
+ *   npm run pose:detect && npm run pose:featurize   # positions + pose:* tags (dev server required)
  */
 
 import path from "node:path";
@@ -37,20 +40,24 @@ import { logger } from "../src/lib/logger";
 import { getEnv } from "../src/lib/env";
 import { ensureThumbForStorageKey, deleteThumb } from "../src/media/thumbnails";
 import { pruneStaleReferencesUnderScope } from "./lib/reference-prune";
+import { runScopedTagsFromTagfiles } from "./scoped-tags-from-tagfiles";
+import { normalizeFolderPath } from "../src/domain/folders";
 
 interface CliOptions {
   dryRun: boolean;
   prefix?: string;
   prune: boolean;
+  withTags: boolean;
 }
 
 function parseArgs(argv: string[]): CliOptions {
-  const opts: CliOptions = { dryRun: false, prune: false };
+  const opts: CliOptions = { dryRun: false, prune: false, withTags: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--dry-run") opts.dryRun = true;
     else if (arg === "--prefix") opts.prefix = argv[++i];
     else if (arg === "--prune") opts.prune = true;
+    else if (arg === "--with-tags") opts.withTags = true;
   }
   return opts;
 }
@@ -191,6 +198,18 @@ async function main() {
     }
   } else if (opts.prune && opts.prefix) {
     logger.warn("--prune ignored when --prefix is set (run a full ingest to prune safely)");
+  }
+
+  if (opts.withTags && !opts.dryRun) {
+    if (!opts.prefix?.trim()) {
+      logger.warn("--with-tags ignored without --prefix (use tags:from-folders for a full library)");
+    } else {
+      const root = getEnv().LOCAL_IMAGE_DIR;
+      const prefix = normalizeFolderPath(opts.prefix.trim());
+      await runScopedTagsFromTagfiles({ root, prefixes: [prefix] });
+    }
+  } else if (opts.withTags && opts.dryRun) {
+    logger.info("--with-tags skipped in dry-run mode");
   }
 
   await prisma.$disconnect();

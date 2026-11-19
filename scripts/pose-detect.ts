@@ -1,5 +1,5 @@
 import { config as loadDotenv } from "dotenv";
-loadDotenv({ path: ".env.local", override: true });
+loadDotenv({ path: ".env.local", override: false });
 
 /**
  * Detect poses for reference images via headless browser + MediaPipe harness.
@@ -12,6 +12,7 @@ loadDotenv({ path: ".env.local", override: true });
  *   npm run pose:detect -- --limit 10
  *   npm run pose:detect -- --force
  *   npm run pose:detect -- --base-url http://localhost:3000
+ *   npm run pose:detect -- --prefix "Daily Sketching Female - Best of 2025"
  */
 
 import { chromium } from "@playwright/test";
@@ -26,6 +27,7 @@ interface CliOptions {
   limit?: number;
   force: boolean;
   since?: string;
+  prefix?: string;
 }
 
 function parseArgs(argv: string[]): CliOptions {
@@ -36,8 +38,16 @@ function parseArgs(argv: string[]): CliOptions {
     else if (arg === "--limit") opts.limit = Number.parseInt(argv[++i] ?? "", 10);
     else if (arg === "--force") opts.force = true;
     else if (arg === "--since") opts.since = argv[++i];
+    else if (arg === "--prefix") opts.prefix = argv[++i];
   }
   return opts;
+}
+
+function folderPrefixWhere(prefix: string) {
+  const p = prefix.trim();
+  return {
+    OR: [{ folderPath: p }, { folderPath: { startsWith: `${p}/` } }],
+  };
 }
 
 async function main() {
@@ -48,6 +58,7 @@ async function main() {
     where: {
       isPublic: true,
       isApproved: true,
+      ...(opts.prefix ? folderPrefixWhere(opts.prefix) : {}),
       ...(opts.since ? { updatedAt: { gte: new Date(opts.since) } } : {}),
       ...(opts.force
         ? {}

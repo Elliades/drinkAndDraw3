@@ -294,6 +294,60 @@ export async function getReferenceById(id: string): Promise<ReferenceListItem | 
   return first ?? null;
 }
 
+/**
+ * Neighbours of a reference in the default library order (createdAt desc, id desc).
+ * "next" is the following image in that list; both wrap around at the ends.
+ */
+export async function getAdjacentReferenceIds(
+  id: string,
+): Promise<{ prevId: string | null; nextId: string | null }> {
+  const current = await prisma.reference.findUnique({
+    where: { id },
+    select: { createdAt: true },
+  });
+  if (!current) return { prevId: null, nextId: null };
+  const base = buildWhere({});
+  const older: Prisma.ReferenceWhereInput = {
+    AND: [
+      base,
+      {
+        OR: [
+          { createdAt: { lt: current.createdAt } },
+          { createdAt: current.createdAt, id: { lt: id } },
+        ],
+      },
+    ],
+  };
+  const newer: Prisma.ReferenceWhereInput = {
+    AND: [
+      base,
+      {
+        OR: [
+          { createdAt: { gt: current.createdAt } },
+          { createdAt: current.createdAt, id: { gt: id } },
+        ],
+      },
+    ],
+  };
+  const pick = (where: Prisma.ReferenceWhereInput, dir: "asc" | "desc") =>
+    prisma.reference.findFirst({
+      where,
+      orderBy: [{ createdAt: dir }, { id: dir }],
+      select: { id: true },
+    });
+  const [next, prev] = await Promise.all([pick(older, "desc"), pick(newer, "asc")]);
+  const [wrapNext, wrapPrev] = await Promise.all([
+    next ? null : pick(base, "desc"),
+    prev ? null : pick(base, "asc"),
+  ]);
+  const nextId = (next ?? wrapNext)?.id ?? null;
+  const prevId = (prev ?? wrapPrev)?.id ?? null;
+  return {
+    nextId: nextId === id ? null : nextId,
+    prevId: prevId === id ? null : prevId,
+  };
+}
+
 export async function getRandomReference(
   tags?: readonly string[],
 ): Promise<ReferenceListItem | null> {
@@ -377,6 +431,11 @@ async function loadReferencesByIdsInOrder(ids: string[]) {
   const order = new Map(ids.map((id, i) => [id, i]));
   rows.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   return rows;
+}
+
+/** Public reference list items for `ids`, preserving the given order. */
+export async function getReferencesByIdsInOrder(ids: string[]): Promise<ReferenceListItem[]> {
+  return attachUrls(await loadReferencesByIdsInOrder(ids));
 }
 
 /** Random public approved references (uniform over the library, PostgreSQL `random()`). */
@@ -578,4 +637,41 @@ export async function listFolders(): Promise<FolderNode[]> {
     const label = fp ? fp.split("/").slice(-1)[0]! : "(root)";
     return { path: fp, label, count: r._count._all };
   });
+}
+
+export interface TagFacet {
+  name: string;
+  count: number;
+}
+
+/**
+ * Most frequent tags among references matching `filters` (excluding the tags already selected).
+ * Used by the library to suggest contextual refinements.
+ */
+export async function listTagFacets(
+  filters: Pick<ReferenceListFilters, "folder" | "tags" | "search">,
+  limit = 40,
+): Promise<TagFacet[]> {
+  const selected = new Set(normalizeTagList(filters.tags ?? []));
+  const rows = await prisma.referenceTag.groupBy({
+    by: ["tagId"],
+    where: { reference: buildWhere(filters) },
+    _count: { _all: true },
+    orderBy: { _count: { tagId: "desc" } },
+    take: limit + selected.size + 10,
+  });
+  if (rows.length === 0) return [];
+  const tags = await prisma.tag.findMany({
+    where: { id: { in: rows.map((r) => r.tagId) } },
+    select: { id: true, name: true },
+  });
+  const nameById = new Map(tags.map((t) => [t.id, t.name]));
+  const facets: TagFacet[] = [];
+  for (const r of rows) {
+    const name = nameById.get(r.tagId);
+    // Bare numbers ("1", "2"…) come from pack names like "part 2" and are not useful filters.
+    if (!name || selected.has(name) || /^\d+$/.test(name)) continue;
+    facets.push({ name, count: r._count._all });
+  }
+  return facets.slice(0, limit);
 }

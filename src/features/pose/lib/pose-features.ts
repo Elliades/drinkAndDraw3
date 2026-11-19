@@ -6,7 +6,8 @@
  *   [44..85] — 21 landmarks × (x, y) normalized coords (LANDMARK_FEATURE_INDICES)
  */
 import type { Landmark, Pose, WorldPose } from "./types";
-import { LM, POSE_LANDMARK_COUNT } from "./topology";
+import { LM } from "./topology";
+import { defaultMannequin, mannequinToPose } from "./mannequin";
 import { normalizePose } from "./compare-pose";
 
 export const FEATURE_VERSION = "1";
@@ -468,41 +469,9 @@ export function featurizePose(pose: Pose, worldPose?: WorldPose) {
   return { angles, limbStates, embedding, tags: limbStatesToTags(limbStates) };
 }
 
+/** Neutral standing pose facing the viewer (MediaPipe convention: subject's left on image right). */
 export function defaultStandingPose(): Pose {
-  const pose: Pose = Array.from({ length: POSE_LANDMARK_COUNT }, () => ({
-    x: 0.5,
-    y: 0.5,
-    z: 0,
-    visibility: 1,
-  }));
-
-  const set = (idx: number, x: number, y: number) => {
-    pose[idx] = { x, y, z: 0, visibility: 1 };
-  };
-
-  set(LM.NOSE, 0.5, 0.18);
-  set(LM.LEFT_SHOULDER, 0.42, 0.28);
-  set(LM.RIGHT_SHOULDER, 0.58, 0.28);
-  set(LM.LEFT_ELBOW, 0.35, 0.42);
-  set(LM.RIGHT_ELBOW, 0.65, 0.42);
-  set(LM.LEFT_WRIST, 0.32, 0.55);
-  set(LM.RIGHT_WRIST, 0.68, 0.55);
-  set(LM.LEFT_HIP, 0.44, 0.52);
-  set(LM.RIGHT_HIP, 0.56, 0.52);
-  set(LM.LEFT_KNEE, 0.43, 0.7);
-  set(LM.RIGHT_KNEE, 0.57, 0.7);
-  set(LM.LEFT_ANKLE, 0.42, 0.88);
-  set(LM.RIGHT_ANKLE, 0.58, 0.88);
-  set(LM.LEFT_HEEL, 0.4, 0.9);
-  set(LM.RIGHT_HEEL, 0.6, 0.9);
-  set(LM.LEFT_FOOT_INDEX, 0.41, 0.93);
-  set(LM.RIGHT_FOOT_INDEX, 0.59, 0.93);
-  set(LM.LEFT_EAR, 0.46, 0.16);
-  set(LM.RIGHT_EAR, 0.54, 0.16);
-  set(LM.MOUTH_LEFT, 0.48, 0.21);
-  set(LM.MOUTH_RIGHT, 0.52, 0.21);
-
-  return pose;
+  return mannequinToPose(defaultMannequin());
 }
 
 export function maskedCosineSimilarity(

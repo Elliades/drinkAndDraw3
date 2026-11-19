@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { PoseSearchClient } from "./PoseSearchClient";
 
 export const metadata = {
@@ -11,11 +12,13 @@ export default function PoseSearchPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Pose search</h1>
         <p className="text-sm text-muted-foreground">
-          Find reference images by posing a stick figure, uploading a photo or drawing, or
-          describing the pose in words. Lock limbs to search one body part at a time.
+          Pick a starting pose, adjust it, and find matching references. Or start from a photo,
+          or hit “Similar” on any result.
         </p>
       </div>
-      <PoseSearchClient />
+      <Suspense>
+        <PoseSearchClient />
+      </Suspense>
     </div>
   );
 }
