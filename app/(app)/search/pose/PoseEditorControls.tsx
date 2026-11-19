@@ -113,7 +113,7 @@ export function PresetGallery({ onPick }: { onPick: (state: MannequinState) => v
           type="button"
           title={p.label}
           onClick={() => onPick(p.build())}
-          className="group overflow-hidden rounded-md border border-border transition-colors hover:border-primary"
+          className="group overflow-hidden rounded-xl border border-border transition-colors hover:border-primary"
         >
           <PresetThumb state={p.state} />
           <span className="block truncate px-0.5 py-0.5 text-[9px] text-muted-foreground group-hover:text-foreground">

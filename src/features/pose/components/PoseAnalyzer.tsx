@@ -103,7 +103,7 @@ export function PoseAnalyzer({
 
   return (
     <div className={cn("space-y-3", className)}>
-      <div className="relative overflow-hidden rounded-lg border border-border bg-card">
+      <div className="relative overflow-hidden rounded-[1.6rem] bg-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={(el) => {
@@ -113,7 +113,7 @@ export function PoseAnalyzer({
           src={src}
           alt={alt ?? ""}
           crossOrigin={imgCrossOrigin}
-          className="relative z-0 block h-auto w-full object-contain"
+          className="relative z-0 mx-auto block h-auto max-h-[calc(100vh-9rem)] w-auto max-w-full object-contain"
         />
         {showAnatomy && (
           <div

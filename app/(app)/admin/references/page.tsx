@@ -59,7 +59,7 @@ export default async function AdminReferencesPage({ searchParams }: PageProps) {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+    <div className="page grid gap-6 pt-8 lg:grid-cols-[240px_1fr]">
       <aside>
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Folders
@@ -85,7 +85,7 @@ export default async function AdminReferencesPage({ searchParams }: PageProps) {
 
       <section className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">References</h1>
+          <h1 className="font-serif text-5xl leading-none">References</h1>
           <p className="text-sm text-muted-foreground">
             {total} reference{total === 1 ? "" : "s"}
             {folder ? ` in ${folder}` : ""}
@@ -94,7 +94,7 @@ export default async function AdminReferencesPage({ searchParams }: PageProps) {
 
         <BulkTagBar folder={folder} />
 
-        <div className="rounded-lg border border-border bg-card">
+        <div className="rounded-2xl border border-border bg-card">
           {items.length === 0 ? (
             <p className="p-8 text-center text-muted-foreground">No references.</p>
           ) : (
@@ -110,7 +110,7 @@ export default async function AdminReferencesPage({ searchParams }: PageProps) {
           <nav className="flex items-center justify-center gap-2 text-sm">
             {page > 1 ? (
               <Link
-                className="rounded border px-3 py-1 hover:bg-secondary"
+                className="rounded-xl border px-3 py-1 hover:bg-secondary"
                 href={{ pathname: "/admin/references", query: { folder, page: String(page - 1) } }}
               >
                 Previous
@@ -121,7 +121,7 @@ export default async function AdminReferencesPage({ searchParams }: PageProps) {
             </span>
             {page < totalPages ? (
               <Link
-                className="rounded border px-3 py-1 hover:bg-secondary"
+                className="rounded-xl border px-3 py-1 hover:bg-secondary"
                 href={{ pathname: "/admin/references", query: { folder, page: String(page + 1) } }}
               >
                 Next

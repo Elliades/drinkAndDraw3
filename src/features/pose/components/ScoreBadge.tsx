@@ -16,7 +16,7 @@ export function ScoreBadge({ value, reliable = true }: ScoreBadgeProps) {
   return (
     <div
       className={cn(
-        "inline-flex min-w-16 flex-col items-center justify-center rounded-md border bg-card px-3 py-1.5 leading-tight",
+        "inline-flex min-w-16 flex-col items-center justify-center rounded-xl border bg-card px-3 py-1.5 leading-tight",
         tone,
       )}
       title={

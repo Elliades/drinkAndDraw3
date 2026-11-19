@@ -188,7 +188,7 @@ export function CompareDrawingPanel({
     return (
       <div
         className={cn(
-          "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed bg-card p-4 transition-colors",
+          "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed bg-card p-4 transition-colors",
           dragActive ? "border-primary bg-primary/5" : "border-border",
         )}
         onDragOver={(e) => {
@@ -231,7 +231,7 @@ export function CompareDrawingPanel({
 
   // ── Drawing attached ───────────────────────────────────────────────────────
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-card p-4">
+    <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="truncate text-xs text-muted-foreground">
           Drawing: <span className="text-foreground">{drawing.name}</span>
@@ -375,7 +375,7 @@ function ComparePane({
 }: ComparePaneProps) {
   return (
     <figure className="space-y-1">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-md border border-border bg-black">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-border bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={onImgEl}

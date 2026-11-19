@@ -82,11 +82,32 @@ async function main() {
   });
   const context = await browser.newContext({ ignoreHTTPSErrors: true });
   const page = await context.newPage();
-  await page.goto(`${opts.baseUrl}/internal/pose-harness`, {
-    waitUntil: "domcontentloaded",
-    timeout: 120_000,
-  });
-  await page.waitForFunction(() => window.__poseHarnessReady === true, { timeout: 120_000 });
+  async function ensureHarnessReady() {
+    await page.goto(`${opts.baseUrl}/internal/pose-harness`, {
+      waitUntil: "domcontentloaded",
+      timeout: 120_000,
+    });
+    await page.waitForFunction(() => window.__poseHarnessReady === true, { timeout: 120_000 });
+  }
+  await ensureHarnessReady();
+
+  async function detectFromUrl(imageUrl: string) {
+    try {
+      return await page.evaluate(async (u: string) => {
+        if (!window.__detectPoseFromUrl) throw new Error("harness not ready");
+        return window.__detectPoseFromUrl(u);
+      }, imageUrl);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!msg.includes("harness not ready")) throw err;
+      logger.warn("harness lost — reloading");
+      await ensureHarnessReady();
+      return page.evaluate(async (u: string) => {
+        if (!window.__detectPoseFromUrl) throw new Error("harness not ready");
+        return window.__detectPoseFromUrl(u);
+      }, imageUrl);
+    }
+  }
 
   let ok = 0;
   let failed = 0;
@@ -96,10 +117,7 @@ async function main() {
     const path = await storage.getUrl(ref.storageKey);
     const url = path.startsWith("http") ? path : `${opts.baseUrl}${path}`;
     try {
-      const result = await page.evaluate(async (imageUrl: string) => {
-        if (!window.__detectPoseFromUrl) throw new Error("harness not ready");
-        return window.__detectPoseFromUrl(imageUrl);
-      }, url);
+      const result = await detectFromUrl(url);
 
       if (!result.ok || !result.pose) {
         noPose += 1;

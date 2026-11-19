@@ -25,8 +25,8 @@ export function RelatedReferencesGrid({
   );
   if (initialItems.length === 0) return null;
   return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-semibold tracking-tight">More like this</h2>
+    <section className="space-y-6">
+      <div><p className="kicker mb-2">Keep going</p><h2 className="font-serif text-4xl md:text-5xl">More like this</h2></div>
       <InfiniteMasonry
         key={referenceId}
         initialItems={initialItems}

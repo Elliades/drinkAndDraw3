@@ -424,7 +424,7 @@ export function PoseSearchClient() {
   return (
     <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
       <div className="space-y-4">
-        <div className="flex gap-1 rounded-lg border border-border bg-muted/40 p-1">
+        <div className="flex gap-1 rounded-2xl border border-border bg-muted/40 p-1">
           {(
             [
               { id: "stickman" as const, icon: User, label: "Pose it" },
@@ -436,7 +436,7 @@ export function PoseSearchClient() {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-2 text-xs font-medium transition-colors ${
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-medium transition-colors ${
                 tab === id
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -454,7 +454,7 @@ export function PoseSearchClient() {
             <img
               src={query.imageUrl}
               alt={query.title}
-              className="h-24 w-20 shrink-0 rounded-md object-cover"
+              className="h-24 w-20 shrink-0 rounded-xl object-cover"
             />
             <div className="flex min-w-0 flex-1 flex-col">
               <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
@@ -501,7 +501,7 @@ export function PoseSearchClient() {
                 ref={canvasRef}
                 width={320}
                 height={480}
-                className={`mx-auto w-full max-w-[320px] touch-none select-none rounded-lg ${
+                className={`mx-auto w-full max-w-[320px] touch-none select-none rounded-2xl ${
                   query ? "opacity-50" : ""
                 } ${dragging != null ? "cursor-grabbing" : hover != null ? "cursor-grab" : "cursor-default"}`}
                 onPointerDown={handlePointerDown}
@@ -570,7 +570,7 @@ export function PoseSearchClient() {
 
         {tab === "photo" ? (
           <Card className="p-4">
-            <label className="flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed border-border p-8 transition-colors hover:border-primary/50 hover:bg-muted/30">
+            <label className="flex cursor-pointer flex-col items-center gap-3 rounded-2xl border border-dashed border-border p-8 transition-colors hover:border-primary/50 hover:bg-muted/30">
               <Camera className="h-8 w-8 text-muted-foreground" />
               <span className="text-sm font-medium">Upload photo or drawing</span>
               <span className="text-xs text-muted-foreground">Pose will be detected automatically</span>
@@ -594,7 +594,7 @@ export function PoseSearchClient() {
               value={textQuery}
               onChange={(e) => setTextQuery(e.target.value)}
               placeholder='e.g. "arms up, sitting", "head down, left leg lifted"'
-              className="min-h-[100px] w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="min-h-[100px] w-full resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();

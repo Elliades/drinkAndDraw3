@@ -14,7 +14,7 @@ export const PoseAnalyzerClient = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <div
           className="h-96 w-full animate-pulse bg-muted"
           aria-hidden="true"

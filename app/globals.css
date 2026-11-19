@@ -2,51 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * drinkAndDraw — "Atelier" theme.
+ * Warm paper, charcoal ink, and a sanguine (red chalk) accent.
+ * Every token is an HSL triplet so Tailwind opacity modifiers keep working (bg-primary/10…).
+ */
 @layer base {
   :root {
-    /* Warm cream backgrounds */
-    --background: 40 25% 97%;
-    --foreground: 240 10% 12%;
-    /* Cards pop slightly off the warm bg */
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 12%;
-    /* Vibrant violet as brand primary */
-    --primary: 258 90% 62%;
-    --primary-foreground: 0 0% 100%;
-    /* Light lavender tints for secondary/accent */
-    --secondary: 258 40% 94%;
-    --secondary-foreground: 258 50% 38%;
-    /* Warm muted tones */
-    --muted: 38 20% 93%;
-    --muted-foreground: 240 5% 46%;
-    --accent: 258 40% 94%;
-    --accent-foreground: 258 50% 38%;
-    --destructive: 0 84% 60%;
+    --background: 39 37% 93%; /* paper */
+    --foreground: 30 13% 9%; /* charcoal ink */
+    --card: 40 53% 97%; /* fresh sheet */
+    --card-foreground: 30 13% 9%;
+    --primary: 13 77% 48%; /* sanguine */
+    --primary-foreground: 27 100% 97%;
+    --secondary: 39 34% 89%;
+    --secondary-foreground: 32 12% 21%;
+    --muted: 39 34% 89%;
+    --muted-foreground: 35 9% 40%;
+    --accent: 20 71% 88%; /* sanguine wash */
+    --accent-foreground: 30 13% 9%;
+    --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 8% 88%;
-    --input: 240 8% 88%;
-    --ring: 258 90% 62%;
-    --radius: 0.625rem;
+    --border: 37 28% 82%;
+    --input: 37 28% 82%;
+    --ring: 13 77% 48%;
+    --pose: 150 22% 38%; /* sage, for pose tags */
+    --radius: 1rem;
+
+    --shadow-soft: 0 1px 2px rgb(40 30 20 / 0.06), 0 8px 24px -8px rgb(40 30 20 / 0.18);
+    --shadow-lifted: 0 2px 6px rgb(40 30 20 / 0.08), 0 30px 60px -20px rgb(40 30 20 / 0.35);
+    --grain-opacity: 0.35;
   }
 
   .dark {
-    --background: 240 12% 8%;
-    --foreground: 40 20% 95%;
-    --card: 240 12% 11%;
-    --card-foreground: 40 20% 95%;
-    --primary: 258 80% 68%;
-    --primary-foreground: 240 12% 8%;
-    --secondary: 258 20% 18%;
-    --secondary-foreground: 258 60% 82%;
-    --muted: 240 10% 15%;
-    --muted-foreground: 240 6% 54%;
-    --accent: 258 20% 18%;
-    --accent-foreground: 258 60% 82%;
-    --destructive: 0 63% 45%;
+    --background: 40 10% 6%;
+    --foreground: 38 38% 92%;
+    --card: 36 11% 9%;
+    --card-foreground: 38 38% 92%;
+    --primary: 14 100% 62%;
+    --primary-foreground: 20 58% 6%;
+    --secondary: 34 11% 12%;
+    --secondary-foreground: 36 20% 80%;
+    --muted: 34 11% 12%;
+    --muted-foreground: 33 9% 57%;
+    --accent: 17 53% 15%;
+    --accent-foreground: 38 38% 92%;
+    --destructive: 0 70% 52%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 10% 18%;
-    --input: 240 10% 18%;
-    --ring: 258 80% 68%;
+    --border: 30 10% 16%;
+    --input: 30 10% 16%;
+    --ring: 14 100% 62%;
+    --pose: 150 25% 62%;
+
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+    --shadow-lifted: 0 2px 6px rgb(0 0 0 / 0.4), 0 30px 60px -20px rgb(0 0 0 / 0.8);
+    --grain-opacity: 0.18;
   }
 }
 
@@ -57,14 +67,161 @@
   body {
     @apply bg-background text-foreground;
   }
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
 }
+
+@layer components {
+  /* Standard page width + gutters. */
+  .page {
+    @apply mx-auto w-full max-w-7xl px-4 md:px-6;
+  }
+  /* Small uppercase label above a title. */
+  .kicker {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-primary;
+  }
+  .glass {
+    background: hsl(var(--card) / 0.82);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm transition-all hover:-translate-y-0.5 hover:border-foreground;
+  }
+}
+
+/* Paper grain over everything (pure SVG noise, no asset). */
+.dd-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.dark .dd-grain::before {
+  mix-blend-mode: screen;
+}
+
+/* ---------- Motion primitives ---------- */
+
+@keyframes dd-rise {
+  from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.dd-rise {
+  animation: dd-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0) * 90ms);
+}
+
+@keyframes dd-col-up {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }
+}
+@keyframes dd-col-down {
+  from { transform: translateY(-50%); }
+  to   { transform: translateY(0); }
+}
+.dd-col { animation: dd-col-up var(--dur, 60s) linear infinite; }
+.dd-col[data-dir="down"] { animation-name: dd-col-down; }
+.dd-mosaic:hover .dd-col { animation-play-state: paused; }
+
+/* Hand-drawn stroke that draws itself. */
+@keyframes dd-draw {
+  from { stroke-dashoffset: var(--len, 420); }
+  to   { stroke-dashoffset: 0; }
+}
+.dd-scribble path {
+  stroke-dasharray: var(--len, 420);
+  animation: dd-draw 1.4s 0.6s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+/* Scroll-driven reveal (progressive enhancement: Chromium today). */
+@supports (animation-timeline: view()) {
+  .dd-reveal {
+    animation: dd-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+/* Image fade-in once decoded. */
+.dd-img {
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dd-img[data-loaded="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes dd-shimmer {
+  from { background-position: -200% 0; }
+  to   { background-position: 200% 0; }
+}
+.dd-skeleton {
+  background: linear-gradient(90deg, hsl(var(--muted)) 0%, hsl(var(--border)) 50%, hsl(var(--muted)) 100%);
+  background-size: 200% 100%;
+  animation: dd-shimmer 1.6s linear infinite;
+}
+
+/* Horizontal rails: scroll snapping + hidden scrollbar. */
+.dd-rail {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.dd-rail::-webkit-scrollbar { display: none; }
+.dd-rail > * { scroll-snap-align: start; }
+
+/* ---------- Session player ---------- */
+
+@keyframes dd-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); }
+}
+.dd-timer[data-urgent="true"] { animation: dd-pulse 1s ease-in-out infinite; }
+
+@keyframes dd-slide-in {
+  from { opacity: 0; transform: translateX(4%) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+.dd-stage-img { animation: dd-slide-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+.dd-chrome {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.dd-chrome[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.dd-chrome[data-hidden="true"][data-edge="top"] { transform: translateY(-10px); }
+.dd-chrome[data-hidden="true"][data-edge="bottom"] { transform: translateY(10px); }
 
 @keyframes marquee {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
 }
 
-@keyframes marquee-reverse {
-  from { transform: translateX(-50%); }
-  to   { transform: translateX(0); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes dd-loop {
+  0%   { stroke-dashoffset: 160; }
+  50%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -160; }
 }

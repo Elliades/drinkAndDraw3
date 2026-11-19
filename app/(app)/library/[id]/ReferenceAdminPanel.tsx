@@ -10,7 +10,7 @@ import {
 
 export function ReferenceAdminPanel({ reference }: { reference: ReferenceListItem }) {
   return (
-    <div className="rounded-lg border border-dashed border-primary/40 bg-primary/5 p-4 space-y-4">
+    <div className="space-y-4 rounded-3xl border border-dashed border-primary/40 bg-accent/40 p-5">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">Admin</p>
 
       <form action={updateReferenceDisplayTitleAction} className="space-y-2">

@@ -1,25 +1,32 @@
-import { Suspense } from "react";
-import { PracticeSessionClient } from "./PracticeSessionClient";
+import { getReferenceById } from "@/services/references";
+import { PROGRAMS, parsePlan } from "@/domain/practice-plan";
+import { SessionPlayer } from "./SessionPlayer";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Drawing session" };
 
 interface PageProps {
   searchParams: Promise<{
+    plan?: string;
+    tags?: string;
+    /** Draw this reference first. */
+    ref?: string;
+    /** Legacy single-round URLs: ?duration=60&count=10 */
     duration?: string;
     count?: string;
-    tags?: string;
   }>;
 }
 
-export default async function PracticeSessionPage({ searchParams }: PageProps) {
+export default async function SessionPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const duration = Math.max(5, Number.parseInt(params.duration ?? "60", 10) || 60);
-  const count = Math.max(1, Math.min(100, Number.parseInt(params.count ?? "10", 10) || 10));
-  const tags = params.tags ? params.tags.split(",").map((t) => t.trim()).filter(Boolean) : [];
+  let plan = parsePlan(params.plan);
+  if (!plan.length && (params.duration || params.count)) {
+    plan = parsePlan(`${params.duration ?? "60"}x${params.count ?? "10"}`);
+  }
+  if (!plan.length) plan = PROGRAMS[0]!.plan;
 
-  return (
-    <Suspense fallback={<p>Loading…</p>}>
-      <PracticeSessionClient durationSeconds={duration} imageCount={count} tags={tags} />
-    </Suspense>
-  );
+  const tags = params.tags ? params.tags.split(",").map((t) => t.trim()).filter(Boolean) : [];
+  const first = params.ref ? await getReferenceById(params.ref).catch(() => null) : null;
+
+  return <SessionPlayer plan={plan} tags={tags} firstRef={first} />;
 }

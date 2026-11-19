@@ -21,7 +21,7 @@ export function ReferenceRow({ ref }: { ref: AdminReferenceRow }) {
       <img
         src={ref.thumbnailUrl}
         alt={ref.title ?? ref.filename}
-        className="h-24 w-24 flex-none rounded border border-border object-cover"
+        className="h-24 w-24 flex-none rounded-xl border border-border object-cover"
       />
       <div className="flex-1 space-y-2">
         <div>

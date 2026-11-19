@@ -17,12 +17,12 @@ export default async function AdminTagsReviewPage({
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <div className="space-y-6">
+    <div className="page space-y-6 pt-8">
       <div>
         <Link href="/admin" className="text-sm text-muted-foreground hover:underline">
           Admin
         </Link>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">Numeric tag review</h1>
+        <h1 className="mt-2 font-serif text-5xl leading-none">Numeric tag review</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           References with bare numeric tags (e.g. <code className="text-foreground">1</code>,{" "}
           <code className="text-foreground">2</code>) and no <code className="text-foreground">female</code> or{" "}
@@ -37,7 +37,7 @@ export default async function AdminTagsReviewPage({
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">No references in the review queue.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-muted/40">
               <tr>

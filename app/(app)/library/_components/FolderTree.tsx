@@ -62,9 +62,9 @@ export function FolderTree({
         <li key={node.path}>
           <div
             className={cn(
-              "group flex items-center rounded-md pr-1.5 text-[13px] transition-colors",
+              "group flex items-center rounded-xl pr-1.5 text-[13px] transition-colors",
               isActive
-                ? "bg-secondary font-semibold text-foreground"
+                ? "bg-foreground font-semibold text-background [&_svg]:text-primary"
                 : isAncestor
                   ? "text-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -119,7 +119,7 @@ export function FolderTree({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter folders…"
-          className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-7 text-[13px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-9 w-full rounded-full border border-input bg-background pl-8 pr-7 text-[13px] placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent"
         />
         {query ? (
           <button
@@ -151,9 +151,9 @@ export function FolderTree({
           href={hrefForFolder(undefined)}
           onClick={onNavigate}
           className={cn(
-            "mb-0.5 flex items-center gap-1.5 rounded-md py-1 pl-1.5 pr-1.5 text-[13px] transition-colors",
+            "mb-0.5 flex items-center gap-1.5 rounded-xl py-1.5 pl-2 pr-1.5 text-[13px] transition-colors",
             !currentFolder
-              ? "bg-secondary font-semibold text-foreground"
+              ? "bg-foreground font-semibold text-background [&_svg]:text-primary"
               : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >

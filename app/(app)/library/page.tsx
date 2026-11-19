@@ -79,15 +79,15 @@ export default async function LibraryPage({ searchParams }: PageProps) {
           endLabel={`That's all ${result.total.toLocaleString("en-US")} images.`}
         />
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-16 text-center">
-          <SearchX className="mb-3 h-8 w-8 text-muted-foreground" />
-          <p className="font-medium">No references match these filters.</p>
+        <div className="dd-rise flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card/50 px-6 py-20 text-center">
+          <SearchX className="mb-4 h-10 w-10 text-primary" strokeWidth={1.5} />
+          <p className="font-serif text-3xl">Nothing on this page.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Try removing a tag or searching another word.
           </p>
           <Link
             href={libraryHref({ tags: [], sort: state.sort })}
-            className="mt-4 rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted"
+            className="mt-6 rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition-transform hover:-translate-y-0.5"
           >
             Show the whole library
           </Link>

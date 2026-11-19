@@ -8,16 +8,16 @@ test.describe("library and search", () => {
 
   test("home shows search input", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByPlaceholder(/search references/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /draw what/i })).toBeVisible();
   });
 
   test("search page renders results section", async ({ page }) => {
     await page.goto("/search?q=hand");
-    await expect(page.getByRole("heading", { name: /search/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /hand/i })).toBeVisible();
   });
 
   test("practice config page is reachable", async ({ page }) => {
     await page.goto("/practice");
-    await expect(page.getByRole("heading", { name: /new practice session/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /set the rhythm/i })).toBeVisible();
   });
 });

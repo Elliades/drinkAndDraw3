@@ -226,6 +226,8 @@ export const ReferenceTile = memo(function ReferenceTile({
 }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Fall back to the original once if the WebP thumbnail is missing.
+  const [src, setSrc] = useState(item.thumbnailUrl);
   const title = item.title ?? item.filename;
   const folderLeaf = item.folderPath ? item.folderPath.split("/").slice(-1)[0] : "";
 
@@ -234,15 +236,15 @@ export const ReferenceTile = memo(function ReferenceTile({
       href={`/library/${item.id}`}
       title={title}
       className={cn(
-        "group relative block overflow-hidden bg-muted outline-none ring-primary ring-offset-2 ring-offset-background focus-visible:ring-2 [content-visibility:auto]",
-        density === "compact" ? "rounded-md" : "rounded-lg",
+        "group relative block overflow-hidden bg-muted shadow-soft outline-none ring-primary ring-offset-2 ring-offset-background transition-shadow hover:shadow-lifted focus-visible:ring-2 [content-visibility:auto]",
+        density === "compact" ? "rounded-lg" : "rounded-2xl",
       )}
       style={style ?? { aspectRatio: tileRatio(item) }}
     >
       {!failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={item.thumbnailUrl}
+          src={src}
           alt={title}
           width={item.width ?? undefined}
           height={item.height ?? undefined}
@@ -254,7 +256,10 @@ export const ReferenceTile = memo(function ReferenceTile({
             if (img?.complete && img.naturalWidth > 0 && !loaded) setLoaded(true);
           }}
           onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
+          onError={() => {
+            if (src !== item.url) setSrc(item.url);
+            else setFailed(true);
+          }}
           className={cn(
             "absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.04]",
             loaded ? "opacity-100" : "opacity-0",

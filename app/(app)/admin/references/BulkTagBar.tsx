@@ -4,7 +4,7 @@ import { bulkTagFolderAction } from "./actions";
 
 export function BulkTagBar({ folder }: { folder: string }) {
   return (
-    <div className="rounded-lg border border-border bg-secondary/30 p-4">
+    <div className="rounded-2xl border border-border bg-secondary/30 p-4">
       <h2 className="mb-2 text-sm font-semibold">
         Bulk tag {folder ? <code className="rounded bg-muted px-1">{folder}</code> : "everything"}
       </h2>
@@ -17,7 +17,7 @@ export function BulkTagBar({ folder }: { folder: string }) {
         <select
           name="kind"
           defaultValue="USER"
-          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
         >
           <option value="USER">user tags</option>
           <option value="ADMIN">admin tags</option>
@@ -25,7 +25,7 @@ export function BulkTagBar({ folder }: { folder: string }) {
         <select
           name="action"
           defaultValue="add"
-          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
         >
           <option value="add">add</option>
           <option value="remove">remove</option>

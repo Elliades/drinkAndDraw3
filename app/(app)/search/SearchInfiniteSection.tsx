@@ -91,9 +91,10 @@ export function SearchInfiniteSection({
   if (total === 0) return null;
 
   return (
-    <section className="space-y-2">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        {title} ({total.toLocaleString()})
+    <section className="space-y-5">
+      <h2 className="flex items-baseline gap-3 border-b border-border pb-3 font-serif text-3xl md:text-4xl">
+        {title}
+        <span className="font-sans text-sm tabular-nums text-muted-foreground">{total.toLocaleString("en")}</span>
       </h2>
       {variant === "grid" ? <HitGrid items={items} /> : <UsersList items={items} />}
       {hasMore ? (
@@ -128,25 +129,25 @@ export function SearchInfiniteSection({
 
 function HitGrid({ items }: { items: SearchHit[] }) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
       {items.map((hit) => (
         <Link
           key={hit.id}
           href={hit.href as `/library/${string}` | `/drawings/${string}` | `/u/${string}`}
-          className="group block overflow-hidden rounded border border-border bg-card"
+          className="dd-reveal group block overflow-hidden rounded-2xl bg-card shadow-soft transition-all hover:-translate-y-1 hover:shadow-lifted"
         >
-          <div className="aspect-square overflow-hidden bg-muted">
+          <div className="aspect-[3/4] overflow-hidden bg-muted">
             {hit.thumbnailUrl ?? hit.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={hit.thumbnailUrl ?? hit.imageUrl}
                 alt={hit.title}
-                className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 loading="lazy"
               />
             ) : null}
           </div>
-          <div className="p-2">
+          <div className="px-3 py-2.5">
             <p className="line-clamp-1 text-xs font-medium">{hit.title}</p>
             <p className="line-clamp-1 text-[10px] text-muted-foreground">{hit.subtitle}</p>
           </div>
@@ -158,22 +159,24 @@ function HitGrid({ items }: { items: SearchHit[] }) {
 
 function UsersList({ items }: { items: SearchHit[] }) {
   return (
-    <ul className="space-y-1">
+    <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((hit) => (
         <li key={hit.id}>
           <Link
             href={hit.href as `/u/${string}`}
-            className="flex items-center gap-3 rounded border border-border bg-card p-2 hover:bg-secondary"
+            className="flex items-center gap-3 rounded-full border border-border bg-card p-1.5 pr-5 transition-all hover:-translate-y-0.5 hover:border-foreground/50"
           >
             {hit.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={hit.imageUrl}
                 alt={hit.title}
-                className="h-8 w-8 rounded-full object-cover"
+                className="h-10 w-10 rounded-full object-cover"
               />
             ) : (
-              <div className="h-8 w-8 rounded-full bg-muted" />
+              <div className="grid h-10 w-10 place-items-center rounded-full bg-primary font-serif text-lg text-primary-foreground">
+                {hit.title.slice(0, 1).toUpperCase()}
+              </div>
             )}
             <div>
               <p className="text-sm font-medium">{hit.title}</p>

@@ -23,23 +23,29 @@ function parseArgs(argv: string[]) {
   let baseUrl = "http://localhost:3000";
   let batch = 150;
   let prefix: string | undefined;
+  let featurizeOnly = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--base-url") baseUrl = argv[++i] ?? baseUrl;
     else if (a === "--batch") batch = Number.parseInt(argv[++i] ?? "", 10) || batch;
     else if (a === "--prefix") prefix = argv[++i];
+    else if (a === "--featurize-only") featurizeOnly = true;
   }
-  return { baseUrl, batch, prefix };
+  return { baseUrl, batch, prefix, featurizeOnly };
 }
 
 function runScript(relative: string, extra: string[]): Promise<number> {
   const script = path.join(repoRoot, relative);
+  const tsxBin =
+    process.platform === "win32"
+      ? path.join(repoRoot, "node_modules", ".bin", "tsx.cmd")
+      : path.join(repoRoot, "node_modules", ".bin", "tsx");
   return new Promise((resolve, reject) => {
-    const child = spawn("npx", ["tsx", script, ...extra], {
+    const child = spawn(tsxBin, [script, ...extra], {
       cwd: repoRoot,
       stdio: "inherit",
-      shell: true,
       env: process.env,
+      shell: process.platform === "win32",
     });
     child.on("error", reject);
     child.on("close", (code) => resolve(code ?? 1));
@@ -47,13 +53,13 @@ function runScript(relative: string, extra: string[]): Promise<number> {
 }
 
 async function main() {
-  const { baseUrl, batch, prefix } = parseArgs(process.argv.slice(2));
-  logger.info({ baseUrl, batch, prefix }, "pose index all: start");
+  const { baseUrl, batch, prefix, featurizeOnly } = parseArgs(process.argv.slice(2));
+  logger.info({ baseUrl, batch, prefix, featurizeOnly }, "pose index all: start");
 
   const prefixArgs = prefix ? ["--prefix", prefix] : [];
 
   let detectRounds = 0;
-  for (;;) {
+  if (!featurizeOnly) for (;;) {
     detectRounds += 1;
     const code = await runScript("scripts/pose-detect.ts", [
       "--base-url",

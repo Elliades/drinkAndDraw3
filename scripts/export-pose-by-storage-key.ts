@@ -31,48 +31,76 @@ async function main() {
   const { out, prefix } = parseArgs(process.argv.slice(2));
   fs.mkdirSync(path.dirname(out), { recursive: true });
 
-  const rows = await prisma.posePrediction.findMany({
-    where: {
-      ...(prefix
-        ? {
-            reference: {
-              OR: [{ folderPath: prefix }, { folderPath: { startsWith: `${prefix}/` } }],
-            },
-          }
-        : {}),
-    },
-    include: {
-      reference: {
-        select: {
-          storageKey: true,
-          tags: { where: { kind: TagKind.POSE }, select: { tag: { select: { name: true } } } },
-        },
-      },
-    },
-    orderBy: { computedAt: "asc" },
-  });
+  const where = {
+    ...(prefix
+      ? {
+          reference: {
+            OR: [{ folderPath: prefix }, { folderPath: { startsWith: `${prefix}/` } }],
+          },
+        }
+      : {}),
+  };
 
   const gzip = createGzip();
   const stream = fs.createWriteStream(out);
   gzip.pipe(stream);
 
-  for (const row of rows) {
-    const line = JSON.stringify({
-      storageKey: row.reference.storageKey,
-      prediction: {
-        source: row.source,
-        modelVersion: row.modelVersion,
-        featureVersion: row.featureVersion,
-        confidence: row.confidence,
-        rawLandmarks2d: row.rawLandmarks2d,
-        rawWorldLandmarks3d: row.rawWorldLandmarks3d,
-        jointAngles: row.jointAngles,
-        limbStates: row.limbStates,
-        embedding: row.embedding,
+  const pageSize = 200;
+  let cursor: string | undefined;
+  let total = 0;
+
+  for (;;) {
+    const rows = await prisma.posePrediction.findMany({
+      where,
+      take: pageSize,
+      ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+      orderBy: { id: "asc" },
+      include: {
+        reference: {
+          select: {
+            id: true,
+            storageKey: true,
+          },
+        },
       },
-      poseTags: row.reference.tags.map((t) => t.tag.name),
     });
-    gzip.write(line + "\n");
+    if (rows.length === 0) break;
+
+    const refIds = rows.map((r) => r.reference.id);
+    const tagRows = await prisma.referenceTag.findMany({
+      where: { referenceId: { in: refIds }, kind: TagKind.POSE },
+      select: { referenceId: true, tag: { select: { name: true } } },
+    });
+    const tagsByRef = new Map<string, string[]>();
+    for (const t of tagRows) {
+      const list = tagsByRef.get(t.referenceId) ?? [];
+      list.push(t.tag.name);
+      tagsByRef.set(t.referenceId, list);
+    }
+
+    for (const row of rows) {
+      const line = JSON.stringify({
+        storageKey: row.reference.storageKey,
+        prediction: {
+          source: row.source,
+          modelVersion: row.modelVersion,
+          featureVersion: row.featureVersion,
+          confidence: row.confidence,
+          rawLandmarks2d: row.rawLandmarks2d,
+          rawWorldLandmarks3d: row.rawWorldLandmarks3d,
+          jointAngles: row.jointAngles,
+          limbStates: row.limbStates,
+          embedding: row.embedding,
+        },
+        poseTags: tagsByRef.get(row.reference.id) ?? [],
+      });
+      gzip.write(line + "\n");
+      total += 1;
+    }
+
+    cursor = rows[rows.length - 1]?.id;
+    if (rows.length < pageSize) break;
+    if (total % 2000 === 0) logger.info({ total }, "pose export progress");
   }
 
   await new Promise<void>((resolve, reject) => {
@@ -81,7 +109,7 @@ async function main() {
     stream.on("error", reject);
   });
 
-  logger.info({ out, rows: rows.length }, "pose export done");
+  logger.info({ out, rows: total }, "pose export done");
   await prisma.$disconnect();
 }
 

@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { NavLink } from "@/ui/nav-link";
-import { SearchInput } from "@/ui/search-input";
-import { ThemeToggle } from "@/ui/theme-toggle";
+import { AppNav, Logo } from "@/ui/app-nav";
 import { getOptionalUser } from "@/auth/guards";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -9,45 +7,34 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
-        <div className="container flex h-14 items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="font-display text-lg font-bold tracking-tight bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent"
-          >
-            drinkAndDraw
-          </Link>
-          <nav className="flex items-center gap-0.5">
-            <NavLink href="/practice">Practice</NavLink>
-            <NavLink href="/library">Library</NavLink>
-            <NavLink href="/search/pose">Pose search</NavLink>
-            <NavLink href="/drawings">Drawings</NavLink>
-            {user?.role === "ADMIN" ? <NavLink href="/admin">Admin</NavLink> : null}
-          </nav>
-          <div className="flex flex-1 items-center justify-end gap-2">
-            <div className="hidden flex-1 md:block md:max-w-xs">
-              <SearchInput />
-            </div>
-            <ThemeToggle />
-            {user ? (
-              <Link
-                href={user.handle ? `/u/${user.handle}` : "/profile"}
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {user.handle ?? user.name ?? user.email}
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-              >
-                Sign in
-              </Link>
-            )}
-          </div>
-        </div>
-      </header>
-      <main className="container flex-1 py-8">{children}</main>
+      <AppNav
+        user={
+          user
+            ? {
+                name: user.name ?? null,
+                email: user.email ?? null,
+                handle: user.handle,
+                image: user.image ?? null,
+                role: user.role,
+              }
+            : null
+        }
+      />
+      <main className="flex-1 pb-28 md:pb-0">{children}</main>
+      <footer className="page mt-24 hidden flex-col items-start justify-between gap-6 border-t border-border py-10 text-sm text-muted-foreground md:flex md:flex-row md:items-center">
+        <Link href="/" className="group flex items-center gap-3">
+          <Logo />
+          <span className="font-serif text-2xl text-foreground">
+            Draw. Drink. <span className="italic text-primary">Repeat.</span>
+          </span>
+        </Link>
+        <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
+          <Link href="/practice" className="hover:text-foreground">Practice</Link>
+          <Link href="/library" className="hover:text-foreground">Library</Link>
+          <Link href="/search/pose" className="hover:text-foreground">Pose search</Link>
+          <Link href="/search" className="hover:text-foreground">Search</Link>
+        </nav>
+      </footer>
     </div>
   );
 }

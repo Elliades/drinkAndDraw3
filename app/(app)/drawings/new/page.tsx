@@ -1,49 +1,35 @@
 import { requireUser } from "@/auth/guards";
-import { Button } from "@/ui/button";
-import { Input } from "@/ui/input";
-import { uploadDrawingAction } from "./actions";
+import { getReferenceById } from "@/services/references";
+import { UploadForm } from "./UploadForm";
 
 interface PageProps {
   searchParams: Promise<{ referenceId?: string }>;
 }
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Upload a drawing" };
 
 export default async function UploadDrawingPage({ searchParams }: PageProps) {
   await requireUser();
   const params = await searchParams;
+  const reference = params.referenceId ? await getReferenceById(params.referenceId).catch(() => null) : null;
 
   return (
-    <div className="mx-auto max-w-md space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Upload drawing</h1>
-        <p className="text-sm text-muted-foreground">PNG, JPEG, or WebP. Max 10MB.</p>
-      </div>
-      <form action={uploadDrawingAction} className="space-y-3">
-        {params.referenceId ? (
-          <input type="hidden" name="referenceId" value={params.referenceId} />
-        ) : null}
-        <label className="block space-y-1">
-          <span className="text-sm font-medium">Title (optional)</span>
-          <Input name="title" placeholder="Hand study" />
-        </label>
-        <label className="block space-y-1">
-          <span className="text-sm font-medium">File</span>
-          <Input
-            name="file"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            required
-          />
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="isPublic" defaultChecked />
-          <span className="text-sm">Make public</span>
-        </label>
-        <Button type="submit" className="w-full">
-          Upload
-        </Button>
-      </form>
+    <div className="page max-w-3xl space-y-10 pt-8 md:pt-14">
+      <header className="dd-rise">
+        <p className="kicker mb-3">Sketchbook</p>
+        <h1 className="font-serif text-5xl leading-[0.95] md:text-7xl">
+          Pin a <span className="italic">drawing</span>
+        </h1>
+        <p className="mt-3 text-muted-foreground">PNG, JPEG or WebP, up to 10 MB.</p>
+      </header>
+      <UploadForm
+        reference={
+          reference
+            ? { id: reference.id, title: reference.title ?? reference.filename, thumbnailUrl: reference.thumbnailUrl, url: reference.url }
+            : null
+        }
+      />
     </div>
   );
 }

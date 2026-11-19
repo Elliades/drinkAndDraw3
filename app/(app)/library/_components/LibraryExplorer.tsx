@@ -112,10 +112,10 @@ export function LibraryExplorer({ state, folders, facets, total, note, children 
   const hasFilters = !!state.folder || state.tags.length > 0 || !!state.q;
 
   return (
-    <div className="lg:flex lg:gap-6">
+    <div className="page pt-4 md:pt-8 lg:flex lg:gap-8">
       {/* Desktop folder panel */}
       {panel === "open" ? (
-        <aside className="sticky top-[4.5rem] hidden h-[calc(100vh-5.5rem)] w-72 shrink-0 lg:block">
+        <aside className="dd-rise sticky top-[5.25rem] hidden h-[calc(100vh-6.5rem)] w-72 shrink-0 overflow-hidden rounded-3xl border border-border bg-card p-2 shadow-soft lg:block">
           <FolderTree
             key={state.folder ?? ""}
             tree={tree}
@@ -132,17 +132,17 @@ export function LibraryExplorer({ state, folders, facets, total, note, children 
           <button
             type="button"
             aria-label="Close folders"
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-foreground/30 backdrop-blur-sm"
             onClick={() => setMobilePanel(false)}
           />
-          <div className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col border-r border-border bg-background p-3 shadow-2xl">
+          <div className="dd-rise absolute inset-y-2 left-2 flex w-[min(20rem,85vw)] flex-col rounded-3xl border border-border bg-card p-3 shadow-lifted">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-sm font-semibold">Browse folders</span>
+              <span className="font-serif text-2xl">Folders</span>
               <button
                 type="button"
                 aria-label="Close folders"
                 onClick={() => setMobilePanel(false)}
-                className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -162,8 +162,8 @@ export function LibraryExplorer({ state, folders, facets, total, note, children 
 
       <div className="min-w-0 flex-1">
         {/* Title */}
-        <header className="mb-4">
-          <nav aria-label="Folder path" className="mb-1 flex min-w-0 flex-wrap items-center gap-0.5 text-xs text-muted-foreground">
+        <header className="dd-rise mb-5">
+          <nav aria-label="Folder path" className="mb-2 flex min-w-0 flex-wrap items-center gap-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
             <Link href={hrefForFolder(undefined)} className="hover:text-foreground">
               Library
             </Link>
@@ -179,10 +179,10 @@ export function LibraryExplorer({ state, folders, facets, total, note, children 
               </span>
             ))}
           </nav>
-          <h1 className="truncate text-2xl font-bold tracking-tight" title={title}>
+          <h1 className="truncate pb-1 font-serif text-4xl leading-[1.05] sm:text-5xl md:text-6xl" title={title}>
             {title}
           </h1>
-          <p className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
+          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
             <span>
               <span className="font-medium tabular-nums text-foreground">{nf.format(total)}</span> image
               {total === 1 ? "" : "s"}
@@ -194,16 +194,16 @@ export function LibraryExplorer({ state, folders, facets, total, note, children 
         </header>
 
         {/* Sticky toolbar */}
-        <div className="sticky top-14 z-30 -mx-1 mb-4 space-y-2 border-b border-border/60 bg-background/85 px-1 pb-2.5 pt-2.5 backdrop-blur-md">
+        <div className="glass sticky top-[4.75rem] z-30 mb-5 space-y-2 rounded-3xl border border-border px-2.5 py-2.5 shadow-soft">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setPanel(panel === "open" ? "closed" : "open")}
               className={cn(
-                "hidden h-9 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors lg:inline-flex",
+                "hidden h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors lg:inline-flex",
                 panel === "open"
-                  ? "border-primary/40 bg-secondary text-secondary-foreground"
-                  : "border-border hover:bg-muted",
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border bg-card hover:border-foreground/50",
               )}
               aria-pressed={panel === "open"}
             >
@@ -213,7 +213,7 @@ export function LibraryExplorer({ state, folders, facets, total, note, children 
             <button
               type="button"
               onClick={() => setMobilePanel(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-2.5 text-sm font-medium hover:bg-muted lg:hidden"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium hover:border-foreground/50 lg:hidden"
             >
               <FolderOpen className="h-4 w-4" />
               Folders
@@ -292,7 +292,7 @@ function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("flex h-9 items-center rounded-md border border-border p-0.5", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("flex h-9 items-center rounded-full border border-border bg-card p-0.5", className)}>
       {options.map((o) => {
         const active = o.value === value;
         const Icon = o.icon;
@@ -308,9 +308,9 @@ function Segmented<T extends string>({
               if (!active || allowReselect.includes(o.value)) onChange(o.value);
             }}
             className={cn(
-              "flex h-full items-center gap-1.5 rounded-[5px] text-xs font-medium transition-colors",
-              iconOnly ? "w-8 justify-center" : "px-2.5",
-              active ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:text-foreground",
+              "flex h-full items-center gap-1.5 rounded-full text-xs font-medium transition-colors",
+              iconOnly ? "w-8 justify-center" : "px-3",
+              active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -362,7 +362,7 @@ function LibrarySearch({ initial, onSearch }: { initial: string; onSearch: (q: s
         onSearchRef.current(value.trim());
       }}
     >
-      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <input
         ref={inputRef}
         type="search"
@@ -370,7 +370,7 @@ function LibrarySearch({ initial, onSearch }: { initial: string; onSearch: (q: s
         onChange={(e) => setValue(e.target.value)}
         placeholder="Search this library…"
         aria-label="Search the library"
-        className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-8 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
+        className="h-9 w-full rounded-full border border-input bg-card pl-9 pr-8 text-sm transition-shadow placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button
@@ -385,7 +385,7 @@ function LibrarySearch({ initial, onSearch }: { initial: string; onSearch: (q: s
           <X className="h-3.5 w-3.5" />
         </button>
       ) : (
-        <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border px-1.5 text-[10px] text-muted-foreground sm:block">
+        <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-full border border-border px-1.5 text-[10px] text-muted-foreground sm:block">
           /
         </kbd>
       )}
@@ -439,7 +439,7 @@ function TagBar({
             className={cn(
               "inline-flex h-7 items-center gap-1 rounded-full pl-2.5 pr-1.5 text-xs font-medium",
               t.startsWith("pose:")
-                ? "bg-violet-600 text-white"
+                ? "bg-pose text-white"
                 : "bg-primary text-primary-foreground",
             )}
             aria-label={`Remove tag ${tagLabel(t)}`}
@@ -456,8 +456,8 @@ function TagBar({
             className={cn(
               "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors",
               f.name.startsWith("pose:")
-                ? "border-violet-500/30 text-violet-700 hover:bg-violet-500/10 dark:text-violet-300"
-                : "border-border text-foreground/80 hover:border-primary/40 hover:bg-secondary hover:text-secondary-foreground",
+                ? "border-pose/40 text-pose hover:bg-pose/10"
+                : "border-border bg-card text-foreground/80 hover:border-foreground/60 hover:text-foreground",
             )}
           >
             <span className="capitalize">{tagLabel(f.name)}</span>
@@ -470,7 +470,7 @@ function TagBar({
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="inline-flex h-7 items-center gap-0.5 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="inline-flex h-7 items-center gap-0.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-expanded={expanded}
           >
             {expanded ? "Less" : "More tags"}
@@ -481,7 +481,7 @@ function TagBar({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex h-7 items-center rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="inline-flex h-7 items-center rounded-full px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             Reset
           </button>
@@ -489,7 +489,7 @@ function TagBar({
         <Link
           href="/search/pose"
           title="Search by pose"
-          className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-primary hover:bg-secondary"
+          className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-primary hover:bg-accent"
         >
           <ScanSearch className="h-3.5 w-3.5" />
           <span className="hidden md:inline">Pose search</span>
@@ -508,14 +508,14 @@ function SubfolderStrip({
 }) {
   const { ref, overflows, expanded, setExpanded } = useCollapsible(32, [nodes]);
   return (
-    <div className="mb-4 flex items-start gap-2">
+    <div className="mb-5 flex items-start gap-2">
       <div ref={ref} className={cn("flex min-w-0 flex-1 flex-wrap gap-1.5 overflow-hidden", !expanded && "max-h-8")}>
         {nodes.map((n) => (
           <Link
             key={n.path}
             href={hrefForFolder(n.path)}
             title={n.name}
-            className="group inline-flex h-8 max-w-[18rem] items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium transition-colors hover:border-primary/40 hover:bg-secondary hover:text-secondary-foreground"
+            className="group inline-flex h-8 max-w-[18rem] items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium transition-all hover:-translate-y-0.5 hover:border-foreground/60"
           >
             <FolderOpen className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary" />
             <span className="truncate">{n.name}</span>
@@ -532,7 +532,7 @@ function SubfolderStrip({
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
-          className="inline-flex h-8 shrink-0 items-center gap-0.5 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="inline-flex h-8 shrink-0 items-center gap-0.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           aria-expanded={expanded}
         >
           {expanded ? "Less" : `All ${nodes.length} folders`}

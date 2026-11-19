@@ -37,21 +37,28 @@ export function ArrowNavigation({ prevId, nextId }: ArrowNavigationProps) {
 
   if (!prevId && !nextId) return null;
   const cls =
-    "inline-flex h-9 items-center gap-1 rounded-md border border-border px-3 text-sm font-medium hover:bg-secondary";
+    "grid h-10 w-10 place-items-center rounded-full border border-border bg-card transition-all hover:-translate-y-0.5 hover:border-foreground/60";
+  const off = "grid h-10 w-10 place-items-center rounded-full border border-border opacity-30";
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div className="flex items-center gap-2">
       {prevId ? (
-        <Link href={`/library/${prevId}`} className={cls} aria-label="Previous image">
-          <ChevronLeft className="h-4 w-4" /> Previous
+        <Link href={`/library/${prevId}`} className={cls} aria-label="Previous image" title="Previous (←)">
+          <ChevronLeft className="h-4 w-4" />
         </Link>
       ) : (
-        <span />
+        <span className={off} aria-hidden>
+          <ChevronLeft className="h-4 w-4" />
+        </span>
       )}
       {nextId ? (
-        <Link href={`/library/${nextId}`} className={cls} aria-label="Next image">
-          Next <ChevronRight className="h-4 w-4" />
+        <Link href={`/library/${nextId}`} className={cls} aria-label="Next image" title="Next (→)">
+          <ChevronRight className="h-4 w-4" />
         </Link>
-      ) : null}
+      ) : (
+        <span className={off} aria-hidden>
+          <ChevronRight className="h-4 w-4" />
+        </span>
+      )}
     </div>
   );
 }

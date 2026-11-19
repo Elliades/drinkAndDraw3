@@ -12,7 +12,13 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
+        sans: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "ui-sans-serif", "system-ui"],
+        serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
+      },
+      boxShadow: {
+        soft: "var(--shadow-soft)",
+        lifted: "var(--shadow-lifted)",
       },
       colors: {
         border: "hsl(var(--border))",
@@ -44,6 +50,7 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        pose: "hsl(var(--pose))",
       },
       borderRadius: {
         lg: "var(--radius)",

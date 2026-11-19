@@ -62,3 +62,22 @@ export async function searchTags(query: string, limit = 20): Promise<TagWithCoun
     drawingCount: r._count.drawings,
   }));
 }
+
+/** Tags that are only numbers or punctuation, e.g. "(104)" or "&", come from file names. */
+const JUNK_TAG = /^[\s()\d&+\-_.#]*$/;
+/** Filler words that leak in from folder names. */
+const FILLER_TAGS = new Set(["and", "the", "of", "a", "part", "version", "full", "new", "best"]);
+
+/** Most-used subject tags (pose tags and filename noise excluded), busiest first. */
+export async function listPopularTags(limit: number): Promise<{ name: string; count: number }[]> {
+  const rows = await prisma.tag.findMany({
+    where: { NOT: { name: { startsWith: "pose:" } } },
+    orderBy: { references: { _count: "desc" } },
+    take: limit * 2,
+    select: { name: true, _count: { select: { references: true } } },
+  });
+  return rows
+    .filter((r) => r._count.references > 0 && !JUNK_TAG.test(r.name) && !FILLER_TAGS.has(r.name))
+    .slice(0, limit)
+    .map((r) => ({ name: r.name, count: r._count.references }));
+}
