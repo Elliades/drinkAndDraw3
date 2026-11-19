@@ -160,5 +160,6 @@ curl -sf http://127.0.0.1:3081/api/health
 ```
 
 - LAN: `http://apps:3081`
-- Tailscale: `http://100.93.92.42:3081`
+- Tailscale: `http://draw.apps.chaos-art.fr` or `http://100.93.92.42:3081`
+- Public: `https://drinkndraw.chaos-art.fr` (see `enable-drinkndraw-public.ps1`)
 - Image serving: open a reference; confirm `/api/files/...` returns 200.
