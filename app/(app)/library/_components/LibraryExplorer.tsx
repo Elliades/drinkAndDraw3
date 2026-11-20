@@ -32,33 +32,13 @@ import {
 import { cn } from "@/lib/utils";
 import type { TagFacet } from "@/services/references";
 import { FolderTree } from "./FolderTree";
+import { libraryHref, type LibrarySort, type LibraryState } from "./library-href";
 import { buildFolderTree, findFolderNode, type FolderRow } from "./folder-tree";
 import { GRID_DENSITIES, useGridDensity, useLocalPreference, type GridDensity } from "./useLocalPreference";
 
 const nf = new Intl.NumberFormat("en-US");
 
-export type LibrarySort = "recent" | "random" | "new";
-
-export interface LibraryState {
-  folder?: string;
-  tags: string[];
-  q?: string;
-  sort: LibrarySort;
-  seed?: string;
-}
-
-export function libraryHref(state: LibraryState): string {
-  const sp = new URLSearchParams();
-  if (state.folder) sp.set("folder", state.folder);
-  if (state.q) sp.set("q", state.q);
-  for (const t of state.tags) sp.append("tag", t);
-  if (state.sort !== "recent") {
-    sp.set("sort", state.sort);
-    if (state.seed) sp.set("seed", state.seed);
-  }
-  const qs = sp.toString();
-  return qs ? `/library?${qs}` : "/library";
-}
+export type { LibrarySort, LibraryState };
 
 function tagLabel(name: string) {
   return name.startsWith("pose:") ? name.slice(5).replace(/-/g, " ") : name;

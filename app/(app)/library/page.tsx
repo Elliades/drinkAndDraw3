@@ -3,7 +3,8 @@ import { SearchX } from "lucide-react";
 import Link from "next/link";
 import { listFolders, listReferences, listTagFacets } from "@/services/references";
 import { LibraryInfiniteGrid } from "./LibraryInfiniteGrid";
-import { LibraryExplorer, libraryHref, type LibraryState } from "./_components/LibraryExplorer";
+import { LibraryExplorer } from "./_components/LibraryExplorer";
+import { libraryHref, type LibraryState } from "./_components/library-href";
 
 interface PageProps {
   searchParams: Promise<{
