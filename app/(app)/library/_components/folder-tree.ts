@@ -1,3 +1,5 @@
+import { textMatchesQuery } from "@/domain/textQuery";
+
 export interface FolderRow {
   path: string;
   count: number;
@@ -55,13 +57,14 @@ export function findFolderNode(
   return undefined;
 }
 
-/** Returns the subset of the tree whose names match `query` (ancestors of matches are kept). */
+/** Returns the subset of the tree whose names match `query` (ancestors of matches are kept).
+ *  A name matches when it, or one of its words, starts with the query: "weap" finds Weapon, "men" does not find Women. */
 export function filterFolderTree(nodes: readonly FolderTreeNode[], query: string): FolderTreeNode[] {
   const q = query.trim().toLowerCase();
   if (!q) return [...nodes];
   const out: FolderTreeNode[] = [];
   for (const n of nodes) {
-    if (n.name.toLowerCase().includes(q)) {
+    if (textMatchesQuery(n.name, q)) {
       out.push(n);
       continue;
     }

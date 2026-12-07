@@ -3,6 +3,7 @@ import { prisma } from "@/db/client";
 import { thumbPublicUrlFromStorageKey } from "@/media/thumbnails";
 import { getStorage } from "@/storage";
 import { TargetType, type Prisma } from "@prisma/client";
+import { fieldTextMatch } from "@/domain/textQuery";
 
 export type SearchHitType = "REFERENCE" | "DRAWING" | "USER";
 
@@ -49,10 +50,10 @@ function referenceWhere(q: string): Prisma.ReferenceWhereInput {
     isPublic: true,
     isApproved: true,
     OR: [
-      { title: { contains: q, mode: "insensitive" } },
-      { filename: { contains: q, mode: "insensitive" } },
-      { folderPath: { contains: q, mode: "insensitive" } },
-      { tags: { some: { tag: { name: { contains: q, mode: "insensitive" } } } } },
+      fieldTextMatch("title", q),
+      fieldTextMatch("filename", q),
+      fieldTextMatch("folderPath", q),
+      { tags: { some: { tag: fieldTextMatch("name", q) } } },
     ],
   };
 }
@@ -61,9 +62,9 @@ function drawingWhere(q: string): Prisma.DrawingWhereInput {
   return {
     isPublic: true,
     OR: [
-      { title: { contains: q, mode: "insensitive" } },
-      { filename: { contains: q, mode: "insensitive" } },
-      { tags: { some: { tag: { name: { contains: q, mode: "insensitive" } } } } },
+      fieldTextMatch("title", q),
+      fieldTextMatch("filename", q),
+      { tags: { some: { tag: fieldTextMatch("name", q) } } },
     ],
   };
 }

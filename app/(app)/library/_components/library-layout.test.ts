@@ -83,4 +83,12 @@ describe("folder tree", () => {
     expect(res.map((n) => n.path)).toEqual(["Pack B"]);
     expect(res[0]!.children[0]!.children[0]!.path).toBe("Pack B/Standing/Weapon");
   });
+
+  it("does not match a query buried in a longer folder name", () => {
+    const withWomen = buildFolderTree([
+      { path: "Women", count: 2 },
+      { path: "Men", count: 1 },
+    ]);
+    expect(filterFolderTree(withWomen, "men").map((n) => n.path)).toEqual(["Men"]);
+  });
 });

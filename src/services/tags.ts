@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/db/client";
 import { normalizeTagName } from "@/domain/tags";
+import { fieldTextMatch } from "@/domain/textQuery";
 
 export interface TagWithCount {
   name: string;
@@ -48,7 +49,7 @@ export async function searchTags(query: string, limit = 20): Promise<TagWithCoun
   const norm = normalizeTagName(query);
   if (!norm) return listTags({ limit });
   const rows = await prisma.tag.findMany({
-    where: { name: { contains: norm, mode: "insensitive" } },
+    where: fieldTextMatch("name", norm),
     take: limit,
     orderBy: { name: "asc" },
     select: {

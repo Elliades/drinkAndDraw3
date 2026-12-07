@@ -6,6 +6,7 @@ import { thumbPublicUrlFromStorageKey } from "@/media/thumbnails";
 import { getStorage } from "@/storage";
 import { normalizeFolderPath } from "@/domain/folders";
 import { normalizeTagList } from "@/domain/tags";
+import { fieldTextMatch } from "@/domain/textQuery";
 
 export interface ReferenceListFilters {
   folder?: string;
@@ -80,10 +81,10 @@ function buildWhere(filters: ReferenceListFilters): Prisma.ReferenceWhereInput {
       ...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []),
       {
         OR: [
-          { title: { contains: q, mode: "insensitive" } },
-          { filename: { contains: q, mode: "insensitive" } },
-          { folderPath: { contains: q, mode: "insensitive" } },
-          { tags: { some: { tag: { name: { contains: q, mode: "insensitive" } } } } },
+          fieldTextMatch("title", q),
+          fieldTextMatch("filename", q),
+          fieldTextMatch("folderPath", q),
+          { tags: { some: { tag: fieldTextMatch("name", q) } } },
         ],
       },
     ];

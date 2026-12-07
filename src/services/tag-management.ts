@@ -8,6 +8,7 @@ import { normalizeTagSetForReference } from "@/domain/tagReferenceNormalization"
 import { TagKind } from "@prisma/client";
 import { getEnv } from "@/lib/env";
 import { normalizeTagName } from "@/domain/tags";
+import { fieldTextMatch } from "@/domain/textQuery";
 import { upsertTagByName } from "@/services/reference-tags-bulk";
 
 export type TagListItem = {
@@ -40,7 +41,7 @@ export async function listTags(opts: {
   const offset = Math.max(0, opts.offset ?? 0);
   const q = opts.q?.trim().toLowerCase();
 
-  const where = q ? { name: { contains: q } } : {};
+  const where = q ? fieldTextMatch("name", q) : {};
 
   const [tags, total] = await Promise.all([
     prisma.tag.findMany({

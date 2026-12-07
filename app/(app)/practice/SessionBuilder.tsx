@@ -15,6 +15,7 @@ import {
   serializePlan,
   type Segment,
 } from "@/domain/practice-plan";
+import { textMatchesQuery } from "@/domain/textQuery";
 
 const DURATIONS = [15, 30, 45, 60, 120, 180, 300, 600, 900];
 
@@ -66,7 +67,7 @@ export function SessionBuilder({ tags, initialTags, initialPlan }: Props) {
 
   const visibleTags = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return tags.filter((t) => !selected.includes(t.name) && (!q || t.name.toLowerCase().includes(q)));
+    return tags.filter((t) => !selected.includes(t.name) && textMatchesQuery(t.name, q));
   }, [tags, selected, query]);
 
   const updateSegment = (i: number, patch: Partial<Segment>) =>
